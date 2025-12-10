@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cassette Player - For You</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+
+        body.theme-sunset {
+            background: linear-gradient(135deg, #511d99 0%, #851225 100%);
+        }
+
+        body.theme-ocean {
+            background: linear-gradient(135deg, #8051de 0%, #4109a2 100%);
+        }
+
+        body.theme-forest {
+            background: linear-gradient(135deg, #1ee5a3 0%, #3b93da 100%);
+        }
+
+        body.theme-vintage {
+            background: linear-gradient(135deg, #42332f 0%, #a1887f 100%);
+        }
+
+        .container {
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .message {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .message h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .message p {
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        .cassette {
+            max-width: 650px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cassette-image {
+            width: 175%;
+            height: auto;
+            display: block;
+            transition: all 0.5s ease;
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+            margin-left: -37.5%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .cassette:hover .cassette-image {
+            transform: translateY(-5px);
+            filter: drop-shadow(0 12px 30px rgba(0,0,0,0.4));
+        }
+
+        .cassette-image.spinning {
+            animation: subtlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes subtlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .controls-section {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .main-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .time-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            margin: 25px 0;
+        }
+
+        .time {
+            font-size: 14px;
+            color: white;
+            font-family: 'Georgia', serif;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .timeline {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            margin: 0 12px;
+        }
+
+        .timeline-track {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: white;
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
+        .status-text {
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            font-style: italic;
+            margin: 15px 0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .cassette-switcher {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: nowrap;
+        }
+
+        .cassette-btn {
+            background: white;
+            color: #333;
+            padding: 12px 20px;
+            border: 2px solid #333;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+        .cassette-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .cassette-btn.active {
+            color: white;
+        }
+
+        .cassette-btn:nth-child(1).active {
+            background: linear-gradient(135deg, #e91e63 0%, #f44336 100%);
+            border-color: #e91e63;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.6), 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .cassette-btn:nth-child(2).active {
+            background: linear-gradient(135deg, #5e35b1 0%, #7e57c2 100%);
+            border-color: #5e35b1;
+            box-shadow: 0 0 20px rgba(94, 53, 177, 0.6), 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .cassette-btn:nth-child(3).active {
+            background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+            border-color: #1e88e5;
+            box-shadow: 0 0 20px rgba(30, 136, 229, 0.6), 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .cassette-btn:nth-child(4).active {
+            background: linear-gradient(135deg, #6d4c41 0%, #a1887f 100%);
+            border-color: #6d4c41;
+            box-shadow: 0 0 20px rgba(109, 76, 65, 0.6), 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .dedication {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .dedication-title {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .dedication-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            animation: fadeIn 0.8s ease;
+        }
+    </style>
+</head>
+<body class="theme-vintage">
+    <div class="container">
+        <div class="message">
+            <h1></h1>
+            <p></p>
+        </div>
+
+        <div class="cassette">
+            <img 
+                src="" 
+                alt="Cassette Tape" 
+                class="cassette-image" 
+                id="cassetteImage"
+            />
+        </div>
+
+        <div class="controls-section">
+            <div class="main-controls">
+                <button class="control-btn" id="playBtn">▶</button>
+                <button class="control-btn" id="pauseBtn">⏸</button>
+                <button class="control-btn" id="stopBtn">⏹</button>
+            </div>
+
+            <div class="time-container">
+                <span class="time" id="currentTime">0:00</span>
+                <div class="timeline">
+                    <div class="timeline-track" id="timelineTrack">
+                        <div class="timeline-progress" id="timelineProgress"></div>
+                    </div>
+                </div>
+                <span class="time" id="totalTime">0:00</span>
+            </div>
+
+            <div class="status-text" id="statusText">Ready to play</div>
+
+            <div class="cassette-switcher" id="cassetteSwitcher">
+                <!-- Buttons will be generated dynamically -->
+            </div>
+        </div>
+
+        <div class="dedication">
+            <div class="dedication-title">📝 Message</div>
+            <div class="dedication-text" id="dedicationText">Loading message...</div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // BACKEND DATA - CUSTOMIZE YOUR CASSETTES HERE
+        // ========================================
+        // Placeholder for cassette images - you'll need to upload your actual images
+        // Replace these URLs with your own image files
+        const cassetteImages = {
+            dance: "images/dance.png",
+            memories: "images/memories.png",
+            night: "images/night.png",
+            summer: "images/summer.png"
+        };
+
+        const cassettes = [
+            {
+                title: "Summer Vibes",
+                subtitle: "For those sunny days",
+                audioUrl: "audio/sunsetinthecity.mp3",
+                message: "This song always reminds me of our summer adventures together. Hope it brings a smile to your face! 🌞",
+                theme: "theme-sunset",
+                image: cassetteImages.summer,
+                buttonLabel: "Audio 1"
+            },
+            {
+                title: "Chill Night",
+                subtitle: "Late night thoughts",
+                audioUrl: "audio/noitachoem.mp3",
+                message: "For those quiet evenings when you need something calming. I thought of you when I heard this. 🌙",
+                theme: "theme-ocean",
+                image: cassetteImages.night,
+                buttonLabel: "Audio 2"
+            },
+            {
+                title: "Happy Dance",
+                subtitle: "Feel the rhythm",
+                audioUrl: "audio/dancinginthedark.mp3",
+                message: "This one's for when you need an energy boost! Dance like nobody's watching! 💃",
+                theme: "theme-forest",
+                image: cassetteImages.dance,
+                buttonLabel: "Audio 3"
+            },
+            {
+                title: "Memories",
+                subtitle: "Our favorite moments",
+                audioUrl: "audio/motdoi.mp3",
+                message: "Every time I hear this, I think of all the amazing memories we've created together. Here's to many more! 🎉",
+                theme: "theme-vintage",
+                image: cassetteImages.memories,
+                buttonLabel: "Audio 4"
+            }
+        ];
+
+        // ========================================
+        // PLAYER LOGIC - NO NEED TO EDIT BELOW
+        // ========================================
+        const audio = new Audio();
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const cassetteImage = document.getElementById('cassetteImage');
+        const currentTime = document.getElementById('currentTime');
+        const totalTime = document.getElementById('totalTime');
+        const statusText = document.getElementById('statusText');
+        const dedicationText = document.getElementById('dedicationText');
+        const cassetteSwitcher = document.getElementById('cassetteSwitcher');
+        const timelineTrack = document.getElementById('timelineTrack');
+        const timelineProgress = document.getElementById('timelineProgress');
+
+        let currentCassetteIndex = 0;
+
+        // Generate cassette buttons
+        cassettes.forEach((cassette, index) => {
+            const btn = document.createElement('button');
+            btn.className = `cassette-btn ${index === 0 ? 'active' : ''}`;
+            btn.textContent = cassette.buttonLabel;
+            btn.addEventListener('click', () => loadCassette(index));
+            cassetteSwitcher.appendChild(btn);
+        });
+
+        function loadCassette(index) {
+            const cassette = cassettes[index];
+            
+            // Update UI
+            document.body.className = cassette.theme;
+            cassetteImage.src = cassette.image;
+            dedicationText.textContent = cassette.message;
+            
+            // Update audio
+            audio.src = cassette.audioUrl;
+            
+            // Update active button
+            const buttons = document.querySelectorAll('.cassette-btn');
+            buttons.forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            
+            currentCassetteIndex = index;
+            statusText.textContent = "Ready to play";
+            
+            // Stop current playback
+            audio.pause();
+            audio.currentTime = 0;
+            cassetteImage.classList.remove('spinning');
+        }
+
+        playBtn.addEventListener('click', () => {
+            audio.play();
+            cassetteImage.classList.add('spinning');
+            statusText.textContent = "Now playing...";
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            audio.pause();
+            cassetteImage.classList.remove('spinning');
+            statusText.textContent = "Paused";
+        });
+
+        stopBtn.addEventListener('click', () => {
+            audio.pause();
+            audio.currentTime = 0;
+            cassetteImage.classList.remove('spinning');
+            statusText.textContent = "Stopped";
+        });
+
+        let isSeeking = false;
+
+        function seekToPos(clientX) {
+            const rect = timelineTrack.getBoundingClientRect();
+            const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+            const pct = x / rect.width;
+            if (!isNaN(audio.duration)) {
+                audio.currentTime = pct * audio.duration;
+            }
+        }
+
+        timelineTrack.addEventListener('click', (e) => {
+            seekToPos(e.clientX);
+        });
+
+        timelineTrack.addEventListener('mousedown', () => {
+            isSeeking = true;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isSeeking) seekToPos(e.clientX);
+        });
+
+        document.addEventListener('mouseup', () => {
+            isSeeking = false;
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            currentTime.textContent = formatTime(audio.currentTime);
+            totalTime.textContent = formatTime(audio.duration);
+
+            const duration = audio.duration || 0;
+            if (!isNaN(duration) && duration > 0) {
+                timelineProgress.style.width = (audio.currentTime / duration) * 100 + '%';
+            }
+        });
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        audio.addEventListener('ended', () => {
+            cassetteImage.classList.remove('spinning');
+            statusText.textContent = "Finished playing";
+        });
+
+        // Load first cassette on startup
+        loadCassette(0);
+    </script>
+</body>
+</html>
